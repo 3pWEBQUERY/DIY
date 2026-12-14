@@ -15,6 +15,11 @@
  *  3. Mit Basis (`--base <ref>` oder MIGRATIONS_BASE_REF, z. B. `origin/main`): keine Migration der Basis
  *     fehlt oder wurde umbenannt, und jede neue sortiert nach der letzten der Basis.
  *
+ * Ohne brauchbare Basis lässt sich Alt nicht von Neu unterscheiden – das trifft den ersten Push eines neuen
+ * Branches (GitHub meldet als vorherigen Stand die Null-SHA), einen Force-Push (vorheriger Stand nicht mehr
+ * erreichbar) und den Aufruf ohne `--base`. Dann gilt der Abzweigpunkt vom Standard-Branch als Basis:
+ * MIGRATIONS_FALLBACK_REF (CI: `origin/<Standard-Branch>`), sonst `origin/HEAD`.
+ *
  *   node scripts/check-migrations.mjs [--base origin/main]
  */
 import { execFileSync } from "node:child_process";
@@ -45,10 +50,35 @@ const local = readdirSync(migrationsDir, { withFileTypes: true })
 
 // Basis (Pull Request: Zielbranch; Push: vorheriger Stand) – vorab gelesen, weil Regel 1 und 3 sie brauchen
 const argIdx = process.argv.indexOf("--base");
-const base = (argIdx > -1 ? process.argv[argIdx + 1] : process.env.MIGRATIONS_BASE_REF)?.trim();
+const requested = (argIdx > -1 ? process.argv[argIdx + 1] : process.env.MIGRATIONS_BASE_REF)?.trim();
 const relDir = repoRoot ? relative(repoRoot, migrationsDir).split("\\").join("/") : "apps/web/prisma/migrations";
-const baseTree = base && !/^0+$/.test(base) ? git(["ls-tree", "--name-only", `${base}:${relDir}`]) : null;
-const baseNames = baseTree == null ? null : baseTree.split("\n").filter((n) => NAME.test(n)).sort();
+const migrationsAt = (ref) => git(["ls-tree", "--name-only", `${ref}:${relDir}`]);
+
+/**
+ * Basis des Vergleichs: die gewünschte, sonst der Abzweigpunkt vom Standard-Branch. Der Abzweigpunkt und nicht
+ * die Spitze, weil ein Branch die Migrationen, die seither auf dem Standard-Branch dazukamen, noch nicht hat.
+ */
+function resolveBase() {
+  const wanted = requested && !/^0+$/.test(requested) ? requested : null;
+  if (wanted) {
+    const tree = migrationsAt(wanted);
+    if (tree != null) return { label: wanted, tree };
+  }
+  const why = wanted ? `Basis ${wanted} nicht gefunden` : requested ? "Kein vorheriger Stand (erster Push des Branches)" : "Keine Basis angegeben";
+  const fallback = process.env.MIGRATIONS_FALLBACK_REF?.trim() || "origin/HEAD";
+  const fork = git(["merge-base", "HEAD", fallback])?.trim();
+  const tree = fork ? migrationsAt(fork) : null;
+  if (tree != null) {
+    const label = `${fallback} (Abzweigpunkt ${fork.slice(0, 7)})`;
+    notes.push(`${why} – Vergleich mit ${label}.`);
+    return { label, tree };
+  }
+  notes.push(`${why} und kein Abzweigpunkt von ${fallback} gefunden – ohne Basisvergleich gelten auch alte doppelte Zeitstempel als Fehler (Abhilfe: --base <ref>).`);
+  return null;
+}
+
+const base = resolveBase();
+const baseNames = base == null ? null : base.tree.split("\n").filter((n) => NAME.test(n)).sort();
 const onBase = new Set(baseNames ?? []);
 
 // 1. Namensschema, migration.sql, eindeutige Zeitstempel
@@ -98,20 +128,15 @@ if (repoRoot) {
   notes.push("Kein Git-Repository – Historienprüfung übersprungen.");
 }
 
-// 3. Vergleich mit der Basis (Pull Request: Zielbranch; Push: vorheriger Stand)
-if (base && !/^0+$/.test(base)) {
-  if (baseNames == null) {
-    notes.push(`Basis ${base} nicht gefunden – Basisvergleich übersprungen.`);
-  } else {
-    const localSet = new Set(local);
-    for (const b of baseNames) {
-      if (!localSet.has(b)) errors.push(`${b}: existiert auf ${base}, fehlt hier. Angewendete Migrationen nie umbenennen oder löschen.`);
-    }
-    const lastBase = baseNames[baseNames.length - 1];
-    const baseSet = new Set(baseNames);
-    for (const m of local) {
-      if (!baseSet.has(m) && lastBase && m <= lastBase) errors.push(`${m}: neu, sortiert aber nicht nach der letzten Migration auf ${base} (${lastBase}).`);
-    }
+// 3. Vergleich mit der Basis (Pull Request: Zielbranch; Push: vorheriger Stand; sonst Abzweigpunkt vom Standard-Branch)
+if (baseNames) {
+  const localSet = new Set(local);
+  for (const b of baseNames) {
+    if (!localSet.has(b)) errors.push(`${b}: existiert auf ${base.label}, fehlt hier. Angewendete Migrationen nie umbenennen oder löschen.`);
+  }
+  const lastBase = baseNames[baseNames.length - 1];
+  for (const m of local) {
+    if (!onBase.has(m) && lastBase && m <= lastBase) errors.push(`${m}: neu, sortiert aber nicht nach der letzten Migration auf ${base.label} (${lastBase}).`);
   }
 }
 
