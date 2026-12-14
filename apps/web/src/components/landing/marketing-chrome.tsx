@@ -70,6 +70,10 @@ export function MarketingFooter() {
           <Wordmark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{BRAND.description}</p>
           <p className="mt-6 spec">Gemacht in der Schweiz · für D-A-CH</p>
+          {/* Badge von Apple, unverändert: 40 px hoch (Apples Mindesthöhe), die Datei liegt in dreifacher Auflösung vor */}
+          <a href={BRAND.appStoreUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block rounded-[5px]">
+            <img src="/badges/app-store.webp" alt={`${BRAND.name} im App Store laden`} width={135} height={40} loading="lazy" decoding="async" className="block h-10 w-auto" />
+          </a>
         </div>
         <FooterCol
           title="Entdecken"
