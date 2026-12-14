@@ -139,9 +139,6 @@
   from { background-position: 150% 0; }
   to { background-position: -50% 0; }
 }
-@keyframes marquee {
-  to { transform: translateX(calc(-50% - var(--marquee-gap, 1rem) / 2)); }
-}
 
 /* Startseite „Werkbuch 2“: tiefere Tinte, feinere Linien und Radien nur innerhalb von .landing –
    der Rest der Seite behält seine Werte. Utilities lesen die Tokens über var(), daher genügt das Überschreiben. */
@@ -300,18 +297,6 @@
   .ink-link:hover, .ink-link:focus-visible { background-size: 100% 1px; }
 
   /* ── „Werkbuch 2“-Bausteine (Startseite) ──────────────── */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-moss-ink);
-  }
-  .eyebrow::before { content: ""; width: 1.25rem; height: 2px; border-radius: 2px; background: currentColor; }
   .surface { background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-2xl); }
   .lift { transition: transform 0.35s var(--ease-out-quint), box-shadow 0.35s var(--ease-out-quint), border-color 0.2s ease; }
   @media (hover: hover) {
@@ -329,28 +314,79 @@
     background-repeat: no-repeat;
     animation: var(--animate-shimmer);
   }
-  /* Scroll-Reveal: ohne JS bzw. bei reduzierter Bewegung bleibt alles sichtbar (RevealObserver setzt die Werte) */
-  [data-reveal="hidden"] { opacity: 0; transform: translateY(18px); }
-  [data-reveal="in"] {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.7s var(--ease-out-quint), transform 0.8s var(--ease-out-quint);
-    transition-delay: calc(var(--reveal-i, 0) * 70ms);
+  /* ── Startseite „Ein Faden“ ───────────────────────────── */
+  /* Kopfzeile: Farben je nach Lage über dem Film (data-tone setzt HeaderTone) */
+  .site-header {
+    --bar-bg: var(--color-paper);
+    --bar-line: var(--color-line);
+    --bar-fg: var(--color-ink-2);
+    --bar-fg-strong: var(--color-ink);
+    --bar-hover: rgb(31 28 30 / 0.05);
+    background: var(--bar-bg);
+    border-bottom: 1px solid var(--bar-line);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
   }
-  .draw-on-reveal { stroke-dasharray: 1; stroke-dashoffset: 0; }
-  [data-reveal="hidden"] .draw-on-reveal { stroke-dashoffset: 1; }
-  [data-reveal="in"] .draw-on-reveal { transition: stroke-dashoffset 1.8s var(--ease-out-quint) 0.25s; }
-  /* Laufband: pausiert bei Hover/Fokus/Knopf; bei reduzierter Bewegung kein Autoplay, sondern scrollbar */
-  .marquee { --marquee-gap: 1rem; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-  .marquee-track { display: flex; width: max-content; gap: var(--marquee-gap); animation: marquee var(--marquee-duration, 60s) linear infinite; }
-  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused] .marquee-track { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) {
-    .marquee { overflow-x: auto; mask-image: none; scrollbar-width: thin; }
-    .marquee-track { animation: none; }
-    .marquee-track > [aria-hidden="true"] { display: none; }
+  .site-header[data-tone="top"], .site-header[data-tone="film"] {
+    --bar-line: transparent;
+    --bar-fg: rgb(255 255 255 / 0.82);
+    --bar-fg-strong: #fff;
+    --bar-hover: rgb(255 255 255 / 0.1);
   }
-  :root:has([data-reduce-motion]) .marquee { overflow-x: auto; mask-image: none; }
-  :root:has([data-reduce-motion]) .marquee-track { animation: none; }
+  .site-header[data-tone="top"] { --bar-bg: transparent; }
+  .site-header[data-tone="film"] { --bar-bg: var(--color-ink); }
+  .site-header-link { color: var(--bar-fg); }
+  .site-header-link:hover { color: var(--bar-fg-strong); background: var(--bar-hover); }
+  .site-header-strong { color: var(--bar-fg-strong); }
+  .site-header :is(.wordmark-dark, .wordmark-light) { transition: opacity 0.3s ease; }
+  .site-header .wordmark-light { opacity: 0; }
+  .site-header:is([data-tone="top"], [data-tone="film"]) .wordmark-light { opacity: 1; }
+  .site-header:is([data-tone="top"], [data-tone="film"]) .wordmark-dark { opacity: 0; }
+  .site-header:is([data-tone="top"], [data-tone="film"]) :focus-visible { outline-color: #fff; }
+
+  /* Film im Kopf: füllt das Fenster. Ab lg höchstens 62vw hoch – so bleibt die Stelle im Bild, an der der Faden über
+     die Tischkante fällt (81 % der Filmbreite), im Fenster; mindestens 50vw, damit oben nie mehr als ein Streifen
+     Wand wegfällt und die Zeilen über der Werkbank bleiben. Das Bild sitzt unten bündig. */
+  .hero {
+    --hero-h: max(100svh, 44rem);
+    min-height: var(--hero-h);
+  }
+  @media (min-width: 1024px) {
+    .hero { --hero-h: clamp(max(44rem, 50vw), 100svh, 62vw); }
+  }
+  .hero-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  /* Die Zeilen stehen auf der Wand: obere 52 % des Films, darunter beginnt die Werkbank */
+  .hero-copy { min-height: calc(var(--hero-h) * 0.52); }
+  .hero-title {
+    font-weight: 780;
+    font-size: min(clamp(3rem, 1.2rem + 5.6vw, 6.5rem), calc(var(--hero-h) * 0.115));
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+  /* Austritt des Fadens am unteren Bildrand: 31,37 % der Filmbreite rechts der Mitte (gemessen im Schlussbild) */
+  .hero-exit { left: calc(50% + 0.3137 * max(100%, var(--hero-h) * 16 / 9)); }
+  .hero-follow { right: calc(50% - 0.3137 * max(100%, var(--hero-h) * 16 / 9) + 1.25rem); }
+
+  /* Abschluss: dieselbe Werkbank, leer – die Zeilen stehen auf der Wand, die unteren 31 % gehören der Tischplatte */
+  .closing {
+    --closing-h: clamp(42rem, 52vw, 56rem);
+    min-height: var(--closing-h);
+    padding-bottom: calc(var(--closing-h) * 0.31);
+  }
+
+  /* Der Faden (thread.tsx): Vorzeichnung gestrichelt, darüber der Faden, Knoten an den Stationen */
+  .thread-seam { fill: none; stroke: var(--color-line-strong); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 9; }
+  .thread-line { fill: none; stroke: var(--color-moss); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .thread-knot { fill: var(--color-paper); stroke: var(--color-line-strong); stroke-width: 2; transition: fill 0.3s ease, stroke 0.3s ease; }
+  .thread-knot[data-on] { fill: var(--color-moss); stroke: var(--color-moss); }
+
+  /* Satz, der sich mit dem Faden füllt (scroll-ink.tsx): Deckkraft je Wort aus Fortschritt und Wortindex */
+  .statement { font-weight: 730; font-size: clamp(1.75rem, 1rem + 2.2vw, 2.9rem); line-height: 1.13; letter-spacing: -0.032em; }
+  .scroll-ink { --ink-p: 1; }
+  .scroll-ink > span > span { opacity: clamp(0.3, calc(var(--ink-p) * (var(--ink-n) + 3) - var(--ink-i)), 1); }
+
+  /* Bühne der Stationen: die neue Ebene blendet über der alten ein, die alte verschwindet erst danach */
+  .station-layer { opacity: 0; transition: opacity 0.5s ease 0.5s; }
+  .station-layer[data-on] { opacity: 1; z-index: 1; transition-delay: 0s; }
 
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
