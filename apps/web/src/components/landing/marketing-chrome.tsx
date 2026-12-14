@@ -9,8 +9,8 @@ import { listCategories } from "@werkraum/shared";
 
 /**
  * Kopfzeile der Startseite. Mit `overFilm` liegt sie über dem Film im Kopf der Seite: oben durchsichtig mit weisser
- * Schrift, beim Scrollen über dem Film dunkel, danach hell (HeaderTone setzt `data-tone`, die Farben stehen in
- * globals.css unter „.site-header“).
+ * Schrift, beim Scrollen über dem Film und über jedem weiteren dunklen Abschnitt dunkel, über hellen Abschnitten hell
+ * (HeaderTone setzt `data-tone`, die Farben stehen in globals.css unter „.site-header“).
  */
 export function MarketingHeader({ overFilm, className }: { overFilm?: boolean; className?: string }) {
   return (
