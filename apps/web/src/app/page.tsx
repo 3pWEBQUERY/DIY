@@ -426,7 +426,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           </section>
 
           {/* ── Schaufenster: was gerade entsteht ─────────────────────────── */}
-          <section className="bg-ink text-paper" aria-labelledby="showcase-title">
+          <section data-header-dark className="bg-ink text-paper" aria-labelledby="showcase-title">
             <div className="relative z-10 mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
               <div className={cn("flex flex-wrap items-end justify-between gap-x-12 gap-y-8", SPINE, "lg:items-end")}>
                 <div className="max-w-2xl">
@@ -637,7 +637,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           </section>
 
           {/* ── Abschluss: Der Faden wird zur Schnur im Bild und führt zur Spule ─────────────── */}
-          <section className="closing relative isolate overflow-hidden bg-ink text-white" aria-labelledby="cta-title">
+          <section data-header-dark className="closing relative isolate overflow-hidden bg-ink text-white" aria-labelledby="cta-title">
             <ClosingScene
               empty={stills("abschluss-leer")}
               thread={stills("abschluss-faden")}

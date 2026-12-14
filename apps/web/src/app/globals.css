@@ -315,7 +315,7 @@
     animation: var(--animate-shimmer);
   }
   /* ── Startseite „Ein Faden“ ───────────────────────────── */
-  /* Kopfzeile: Farben je nach Lage über dem Film (data-tone setzt HeaderTone) */
+  /* Kopfzeile: hell oder dunkel je nach Abschnitt direkt unter ihr (data-tone setzt HeaderTone) */
   .site-header {
     --bar-bg: var(--color-paper);
     --bar-line: var(--color-line);
@@ -326,22 +326,22 @@
     border-bottom: 1px solid var(--bar-line);
     transition: background-color 0.3s ease, border-color 0.3s ease;
   }
-  .site-header[data-tone="top"], .site-header[data-tone="film"] {
+  .site-header[data-tone="top"], .site-header[data-tone="dark"] {
     --bar-line: transparent;
     --bar-fg: rgb(255 255 255 / 0.82);
     --bar-fg-strong: #fff;
     --bar-hover: rgb(255 255 255 / 0.1);
   }
   .site-header[data-tone="top"] { --bar-bg: transparent; }
-  .site-header[data-tone="film"] { --bar-bg: var(--color-ink); }
+  .site-header[data-tone="dark"] { --bar-bg: var(--color-ink); }
   .site-header-link { color: var(--bar-fg); }
   .site-header-link:hover { color: var(--bar-fg-strong); background: var(--bar-hover); }
   .site-header-strong { color: var(--bar-fg-strong); }
   .site-header :is(.wordmark-dark, .wordmark-light) { transition: opacity 0.3s ease; }
   .site-header .wordmark-light { opacity: 0; }
-  .site-header:is([data-tone="top"], [data-tone="film"]) .wordmark-light { opacity: 1; }
-  .site-header:is([data-tone="top"], [data-tone="film"]) .wordmark-dark { opacity: 0; }
-  .site-header:is([data-tone="top"], [data-tone="film"]) :focus-visible { outline-color: #fff; }
+  .site-header:is([data-tone="top"], [data-tone="dark"]) .wordmark-light { opacity: 1; }
+  .site-header:is([data-tone="top"], [data-tone="dark"]) .wordmark-dark { opacity: 0; }
+  .site-header:is([data-tone="top"], [data-tone="dark"]) :focus-visible { outline-color: #fff; }
 
   /* Film im Kopf: füllt das Fenster. Ab lg höchstens 62vw hoch – so bleibt die Stelle im Bild, an der der Faden über
      die Tischkante fällt (81 % der Filmbreite), im Fenster; mindestens 50vw, damit oben nie mehr als ein Streifen
