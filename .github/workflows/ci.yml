@@ -29,9 +29,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - name: Migrationsreihenfolge
-        # Neue Migrationen müssen nach der letzten der Basis sortieren (PR: Zielbranch, Push: vorheriger Stand)
+        # Neue Migrationen müssen nach der letzten der Basis sortieren (PR: Zielbranch, Push: vorheriger Stand).
+        # Erster Push eines Branches (before = Null-SHA) oder Force-Push (alter Stand nicht mehr im Klon): Das Skript
+        # nimmt stattdessen den Abzweigpunkt vom Standardbranch (MIGRATIONS_DEFAULT_BASE) – ohne Basis würden die
+        # längst ausgerollten doppelten Zeitstempel als Fehler gelten.
         env:
           MIGRATIONS_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          MIGRATIONS_DEFAULT_BASE: ${{ format('origin/{0}', github.event.repository.default_branch) }}
         run: node apps/web/scripts/check-migrations.mjs
       - name: ffmpeg (Video-Tests)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg

@@ -83,7 +83,9 @@ pnpm worker         # Hintergrundjobs
   (`_prisma_migrations` in Produktion kennt sie unter ihrem Namen).
 - Prüfung: `pnpm --filter @werkraum/web db:check-migrations` (Namensschema, eindeutige Zeitstempel,
   Reihenfolge laut Git-Historie, optional `--base origin/main`). Läuft in CI im Job „Typen & Unit-Tests“
-  gegen den Zielbranch (PR) bzw. den vorherigen Stand (Push) und schlägt einen gültigen Namen vor.
+  gegen den Zielbranch (PR) bzw. den vorherigen Stand (Push) und schlägt einen gültigen Namen vor. Fehlt die
+  Basis (erster Push eines Branches, Force-Push, lokal ohne `--base`), gilt der Abzweigpunkt vom Standardbranch
+  (`MIGRATIONS_DEFAULT_BASE`, sonst `origin/HEAD`).
 - **Schema-Drift**: CI migriert eine frische Datenbank und prüft mit
   `pnpm --filter @werkraum/web db:drift` (`prisma migrate diff --from-config-datasource --to-schema … --exit-code`),
   dass `schema.prisma` und Migrationen übereinstimmen. Lokal mit leerer Wegwerf-DB:
