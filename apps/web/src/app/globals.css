@@ -324,6 +324,9 @@
     --bar-hover: rgb(31 28 30 / 0.05);
     background: var(--bar-bg);
     border-bottom: 1px solid var(--bar-line);
+    /* Genau 4rem hoch, die Linie eingerechnet: Der Film wird mit -mt-16 um diese 4rem unter die Kopfzeile geschoben.
+       Wäre sie mit Linie 1 px höher, bliebe über dem Film 1 px Seitenhintergrund als heller Streifen stehen. */
+    height: 4rem;
     transition: background-color 0.3s ease, border-color 0.3s ease;
   }
   .site-header[data-tone="top"], .site-header[data-tone="dark"] {
