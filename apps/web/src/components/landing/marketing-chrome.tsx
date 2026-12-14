@@ -24,7 +24,7 @@ export function MarketingHeader({ overFilm, className }: { overFilm?: boolean; c
           </noscript>
         </>
       )}
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-4 sm:gap-8 sm:px-8">
+      <div className="mx-auto flex h-full max-w-[1240px] items-center gap-4 px-4 sm:gap-8 sm:px-8">
         <Link href="/" aria-label={`${BRAND.name} Startseite`} className="relative flex shrink-0 items-center rounded-lg">
           <Wordmark height={26} className="wordmark-dark sm:hidden" />
           {/* inline-flex (nicht block): sonst fällt die vertikale Zentrierung der Wortmarke weg */}
