@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { Wordmark } from "@/components/shell/wordmark";
 import { LinkButton } from "@/components/ui/button";
 import { BRAND } from "@/config/brand";
@@ -69,9 +70,8 @@ export function MarketingFooter() {
         <div className="col-span-2 md:col-span-1">
           <Wordmark />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{BRAND.description}</p>
-          <p className="mt-6 spec">Gemacht in der Schweiz · für D-A-CH</p>
           {/* Badge von Apple, unverändert: 40 px hoch (Apples Mindesthöhe), die Datei liegt in dreifacher Auflösung vor */}
-          <a href={BRAND.appStoreUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block rounded-[5px]">
+          <a href={BRAND.appStoreUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block rounded-[5px]">
             <img src="/badges/app-store.webp" alt={`${BRAND.name} im App Store laden`} width={135} height={40} loading="lazy" decoding="async" className="block h-10 w-auto" />
           </a>
         </div>
@@ -106,7 +106,13 @@ export function MarketingFooter() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-muted sm:px-8">
-          <span>© {new Date().getFullYear()} {LEGAL_BRAND}</span>
+          <span className="inline-flex flex-wrap items-center gap-x-2">
+            <span>© {new Date().getFullYear()} {LEGAL_BRAND}</span>
+            <span aria-hidden>|</span>
+            <span className="inline-flex items-center gap-1">
+              Mit <Heart size={12} fill="currentColor" strokeWidth={0} role="img" aria-label="Herz" className="text-moss" /> gemacht in der Schweiz
+            </span>
+          </span>
           <span className="font-semibold">{BRAND.claim}</span>
         </div>
       </div>

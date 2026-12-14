@@ -392,16 +392,13 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                 <p className="max-w-[33rem] text-[1.125rem] leading-[1.6] text-white/80">
                   {BRAND.name} verbindet Menschen, die mit ihren Händen erschaffen: Projekte dokumentieren, mit Anleitungen lernen, sich in Communities austauschen – und Handgemachtes kaufen und verkaufen.
                 </p>
-                <div className="shrink-0">
-                  <div className="flex items-center gap-3">
-                    <LinkButton href="/registrieren" size="lg" className="px-7">
-                      Kostenlos starten
-                    </LinkButton>
-                    <Link href="/entdecken" className="inline-flex h-12 items-center rounded-xl border border-white/35 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10 focus-visible:outline-white">
-                      Entdecken
-                    </Link>
-                  </div>
-                  <p className="mt-3 text-[13px] font-medium text-white/65">Kostenlos. Gemacht in der Schweiz.</p>
+                <div className="flex shrink-0 items-center gap-3">
+                  <LinkButton href="/registrieren" size="lg" className="px-7">
+                    Kostenlos starten
+                  </LinkButton>
+                  <Link href="/entdecken" className="inline-flex h-12 items-center rounded-xl border border-white/35 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10 focus-visible:outline-white">
+                    Entdecken
+                  </Link>
                 </div>
               </div>
             </div>
