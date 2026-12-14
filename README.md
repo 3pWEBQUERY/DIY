@@ -14,7 +14,7 @@
 | Marktplatz | Shop-Aktivierung, Stripe Connect, Varianten & Bestand, Reservierung, Bestellstatus ≠ Zahlungsstatus, idempotente Webhooks, Bewertungen nach Kauf |
 | Creator | Werkuno Studio, Blog mit Block-Editor, Communities, Nachrichten |
 | Vertrauen | Moderation mit Fallnummern & Einsprüchen, Hash-verkettetes Audit-Log, Rollen, Accountlöschung & Datenexport |
-| Erlebnis | „Werkbuch“-Designsystem, Three.js-Scrollytelling auf der Landingpage, ⌘K-Befehlspalette, WCAG 2.2 AA |
+| Erlebnis | „Werkbuch“-Designsystem, Scroll-Startseite mit Film und Projektfaden, ⌘K-Befehlspalette, WCAG 2.2 AA |
 
 ## Stack
 

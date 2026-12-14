@@ -2,19 +2,40 @@ import Link from "next/link";
 import { Wordmark } from "@/components/shell/wordmark";
 import { LinkButton } from "@/components/ui/button";
 import { BRAND } from "@/config/brand";
+import { cn } from "@/lib/utils";
+import { HeaderTone } from "./header-tone";
 import { LEGAL_BRAND } from "@/config/legal";
-import { CATEGORIES, listCategories } from "@werkraum/shared";
+import { listCategories } from "@werkraum/shared";
 
-export function MarketingHeader() {
+/**
+ * Kopfzeile der Startseite. Mit `overFilm` liegt sie über dem Film im Kopf der Seite: oben durchsichtig mit weisser
+ * Schrift, beim Scrollen über dem Film dunkel, danach hell (HeaderTone setzt `data-tone`, die Farben stehen in
+ * globals.css unter „.site-header“).
+ */
+export function MarketingHeader({ overFilm, className }: { overFilm?: boolean; className?: string }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper">
+    <header id="site-header" data-tone={overFilm ? "top" : "page"} className={cn("site-header sticky top-0 z-30", className)}>
+      {overFilm && (
+        <>
+          <HeaderTone header="site-header" />
+          <noscript>
+            <style>{`.site-header{--bar-bg:var(--color-paper);--bar-line:var(--color-line);--bar-fg:var(--color-ink-2);--bar-fg-strong:var(--color-ink);--bar-hover:rgb(31 28 30 / 0.05)}.site-header .wordmark-dark{opacity:1}.site-header .wordmark-light{opacity:0}.hero-film-toggle{display:none}`}</style>
+          </noscript>
+        </>
+      )}
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-4 sm:gap-8 sm:px-8">
-        <Link href="/" aria-label={`${BRAND.name} Startseite`} className="flex shrink-0 items-center rounded-lg">
-          <Wordmark height={26} className="sm:hidden" />
+        <Link href="/" aria-label={`${BRAND.name} Startseite`} className="relative flex shrink-0 items-center rounded-lg">
+          <Wordmark height={26} className="wordmark-dark sm:hidden" />
           {/* inline-flex (nicht block): sonst fällt die vertikale Zentrierung der Wortmarke weg */}
-          <Wordmark height={30} className="hidden sm:inline-flex" />
+          <Wordmark height={30} className="wordmark-dark hidden sm:inline-flex" />
+          {/* Weisse Wortmarke für die Kopfzeile über dem Film – liegt deckungsgleich über der schwarzen */}
+          {overFilm && (
+            <span aria-hidden className="wordmark-light absolute inset-0 hidden items-center sm:flex">
+              <Wordmark height={30} tone="light" />
+            </span>
+          )}
         </Link>
-        <nav aria-label="Bereiche" className="hidden items-center gap-1 text-[14px] font-medium text-ink-2 lg:flex">
+        <nav aria-label="Bereiche" className="hidden items-center gap-1 text-[14px] font-medium lg:flex">
           {[
             ["/entdecken", "Entdecken"],
             ["/projekte", "Projekte"],
@@ -23,15 +44,15 @@ export function MarketingHeader() {
             ["/markt", "Marktplatz"],
             ["/blogs", "Blogs"],
           ].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-lg px-3 py-2 transition-colors hover:bg-ink/[0.05] hover:text-ink">
+            <Link key={href} href={href} className="site-header-link rounded-lg px-3 py-2 transition-colors">
               {label}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
-          <LinkButton href="/anmelden" variant="ghost" size="sm" className="px-2.5 sm:px-3.5">
+          <Link href="/anmelden" className="site-header-link site-header-strong inline-flex h-9 items-center rounded-xl px-2.5 text-[13px] font-semibold transition-colors sm:px-3.5">
             Anmelden
-          </LinkButton>
+          </Link>
           <LinkButton href="/registrieren" size="sm">
             Kostenlos starten
           </LinkButton>
