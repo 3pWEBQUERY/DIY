@@ -85,7 +85,7 @@ export function Stations({ items }: { items: Station[] }) {
   }, [active, playing]);
 
   return (
-    <div className="relative z-10 mx-auto grid max-w-[1240px] px-5 sm:px-8 lg:grid-cols-[minmax(0,6fr)_96px_minmax(0,5fr)]">
+    <div className="relative z-10 mx-auto grid max-w-[1240px] px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)]">
       <ol ref={list} className="lg:pb-[14svh]">
         {items.map((s, i) => (
           <li key={s.key} id={`station-${s.key}`} className="relative scroll-mt-24 py-12 first:pt-0 lg:flex lg:min-h-[88svh] lg:flex-col lg:justify-center lg:py-[8svh] lg:first:pt-[8svh]">

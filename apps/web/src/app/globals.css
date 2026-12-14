@@ -366,15 +366,29 @@
   .hero-exit { left: calc(50% + 0.3137 * max(100%, var(--hero-h) * 16 / 9)); }
   .hero-follow { right: calc(50% - 0.3137 * max(100%, var(--hero-h) * 16 / 9) + 1.25rem); }
 
-  /* Abschluss: dieselbe Werkbank, leer – die Zeilen stehen auf der Wand, die unteren 31 % gehören der Tischplatte */
+  /* Abschluss (closing-scene.tsx): dieselbe Werkbank. Das Bild füllt den Abschnitt und sitzt unten bündig; die
+     unteren 23 % der Bildhöhe gehören der Tischplatte, die Zeilen stehen darüber auf der Wand.
+     Ab lg hängt der Faden in der Fenstermitte (dort endet die gezeichnete Linie), die Zeilen stehen links davon.
+     Darunter sitzt das Bild rechts bündig, damit die Spule im Bild bleibt – die Zeilen stehen rechts vom Faden. */
   .closing {
-    --closing-h: clamp(42rem, 52vw, 56rem);
+    --closing-h: 42rem;
     min-height: var(--closing-h);
-    padding-bottom: calc(var(--closing-h) * 0.31);
+    padding-bottom: calc(max(var(--closing-h), 100vw * 9 / 16) * 0.23 + 1rem);
   }
+  .closing-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+  .closing-copy { margin-left: 46%; }
+  .closing-title { font-weight: 760; font-size: clamp(2.25rem, 1rem + 2.6vw, 3.5rem); line-height: 1.04; letter-spacing: -0.04em; }
+  @media (min-width: 1024px) {
+    .closing { --closing-h: clamp(40rem, 52vw, 56rem); }
+    .closing-media { object-position: 50% 100%; }
+    .closing-copy { margin-left: 0; max-width: calc(50% - 4rem); }
+  }
+  /* Der herabhängende Faden ist nur bis zur Nadel sichtbar (clip-path setzt das Skript); ohne Skript gar nicht */
+  .closing-thread { clip-path: inset(0 0 100% 0); }
 
   /* Der Faden (thread.tsx): Vorzeichnung gestrichelt, darüber der Faden, Knoten an den Stationen */
-  .thread-seam { fill: none; stroke: var(--color-line-strong); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 9; }
+  /* Vorzeichnung in einem Mittelton, der auf Papier wie auf dem dunklen Schaufenster zurückhaltend bleibt */
+  .thread-seam { fill: none; stroke: #8c827d; stroke-opacity: 0.5; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 9; }
   .thread-line { fill: none; stroke: var(--color-moss); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .thread-knot { fill: var(--color-paper); stroke: var(--color-line-strong); stroke-width: 2; transition: fill 0.3s ease, stroke 0.3s ease; }
   .thread-knot[data-on] { fill: var(--color-moss); stroke: var(--color-moss); }

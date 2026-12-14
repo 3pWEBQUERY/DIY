@@ -11,6 +11,7 @@ import { currentUser } from "@/server/auth/session";
 import { getSetting } from "@/server/settings";
 import { MarketingHeader, MarketingFooter } from "@/components/landing/marketing-chrome";
 import { CountUp } from "@/components/landing/motion";
+import { ClosingScene } from "@/components/landing/closing-scene";
 import { HeroFilm } from "@/components/landing/hero-film";
 import { ScrollInk } from "@/components/landing/scroll-ink";
 import { Stations, type Station } from "@/components/landing/stations";
@@ -111,6 +112,13 @@ function ShowcaseCard({ p }: { p: LatestProject }) {
   );
 }
 
+/**
+ * Ab lg läuft der Faden senkrecht durch die Seitenmitte. Jeder Abschnitt teilt sich deshalb in zwei gleich breite
+ * Hälften mit einem 96 px breiten Kanal dazwischen (wie die Schiene der Stationen): Inhalt links in Spalte 1,
+ * rechts in Spalte 3, die Mitte bleibt frei.
+ */
+const SPINE = "lg:grid lg:grid-cols-[minmax(0,1fr)_96px_minmax(0,1fr)] lg:gap-x-0";
+
 /** Bilder und Filme der Startseite (public/landing) – erzeugt mit Nano Banana 3 und Happy Wan. */
 const MEDIA = "/landing";
 const film = (name: string) => [
@@ -121,8 +129,6 @@ const stills = (name: string) => [
   { src: `${MEDIA}/${name}-1920.webp`, width: 1920 },
   { src: `${MEDIA}/${name}-2880.webp`, width: 2880 },
 ];
-/** 1×1 transparent: unter md lädt der Browser kein Bild der Desktop-Startseite */
-const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 /** Standbild und Film einer Station; `key` ist zugleich der Anker (#station-…). */
 function stationMedia(key: string, alt: string) {
@@ -409,7 +415,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           {/* ── Der Projektfaden: vier Stationen ──────────────────────────── */}
           <section id="faden" aria-labelledby="faden-title" className="scroll-mt-16 pb-16 lg:pb-0">
             <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-14 pt-24 sm:px-8 lg:pb-6 lg:pt-36">
-              <h2 id="faden-title" className="statement lg:w-[50%]">
+              <h2 id="faden-title" className="statement lg:w-[46%]">
                 <ScrollInk lines={["Aus einem Projekt wird eine Anleitung.", "Aus der Anleitung ein Nachbau.", "Aus dem Nachbau ein Stück, das jemand kauft."]} />
               </h2>
               <p className="mt-8 max-w-[31rem] text-body-lg text-ink-2">
@@ -417,27 +423,18 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
               </p>
             </div>
             <Stations items={stations} />
-            {/* Der Faden endet an der Kante zum Schaufenster – so, wie er oben aus dem Film gekommen ist */}
-            <div className="relative mx-auto hidden max-w-[1240px] px-8 lg:block">
-              <div className="relative grid grid-cols-[minmax(0,6fr)_96px_minmax(0,5fr)]">
-                <span />
-                <span className="relative">
-                  <ThreadAnchor className="bottom-0 left-1/2" />
-                </span>
-              </div>
-            </div>
           </section>
 
           {/* ── Schaufenster: was gerade entsteht ─────────────────────────── */}
           <section className="bg-ink text-paper" aria-labelledby="showcase-title">
-            <div className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
-              <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+            <div className="relative z-10 mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28">
+              <div className={cn("flex flex-wrap items-end justify-between gap-x-12 gap-y-8", SPINE, "lg:items-end")}>
                 <div className="max-w-2xl">
                   <h2 id="showcase-title" className="display text-display text-paper">Frisch von der Werkbank.</h2>
                   <p className="mt-4 text-body-lg text-paper/70">Qualität vor Lautstärke: Hier zeigen Menschen, woran sie gerade arbeiten – vom ersten Skizzenstrich bis zum fertigen Stück.</p>
                 </div>
                 {stats.length > 0 && (
-                  <dl className="flex gap-10">
+                  <dl className="flex gap-10 lg:col-start-3 lg:justify-end">
                     {stats.map(([n, label]) => (
                       <div key={label} className="flex flex-col-reverse">
                         <dt className="mt-1.5 text-[13px] font-medium text-paper/60">{label}</dt>
@@ -451,10 +448,10 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
               </div>
 
               {d.latest.length > 0 ? (
-                <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-[repeat(2,minmax(0,1fr))_4rem_repeat(2,minmax(0,1fr))]">
                   {d.latest.slice(0, 8).map((p, i) => (
-                    // Mit drei Spalten (md) sechs Karten, mit vier Spalten acht – immer volle Reihen
-                    <li key={p.id} className={cn(i > 5 && "md:max-lg:hidden")}>
+                    // Mit drei Spalten (md) sechs Karten; ab lg je zwei links und rechts des Fadens – immer volle Reihen
+                    <li key={p.id} className={cn(i > 5 && "md:max-lg:hidden", i % 4 === 2 && "lg:col-start-4")}>
                       <ShowcaseCard p={p} />
                     </li>
                   ))}
@@ -466,9 +463,9 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                 Alle Projekte ansehen
               </Link>
 
-              <div className="mt-16 border-t border-white/10 pt-10">
-                <h3 className="text-title font-bold text-paper">{werkstaetten(categories.length)} unter einem Dach</h3>
-                <ul className="mt-5 flex flex-wrap gap-2.5">
+              <div className={cn("mt-20", SPINE, "lg:items-start")}>
+                <h3 className="max-w-[16ch] text-title font-bold text-paper lg:pt-1.5 lg:text-headline lg:leading-tight">{werkstaetten(categories.length)} unter einem Dach</h3>
+                <ul className="mt-5 flex flex-wrap gap-2.5 lg:col-start-3 lg:mt-0">
                   {categories.map((c) => {
                     const count = d.catCounts.get(c.slug) ?? 0;
                     return (
@@ -492,10 +489,10 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           </section>
 
           {/* ── Vertrauen im Marktplatz ───────────────────── */}
-          <section className="mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28" aria-labelledby="trust-title">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
+          <section className="relative z-10 mx-auto max-w-[1240px] px-5 py-20 sm:px-8 lg:py-28" aria-labelledby="trust-title">
+            <div className={cn("grid gap-6", SPINE, "lg:items-end")}>
               <h2 id="trust-title" className="display text-display">Fair kaufen und verkaufen.</h2>
-              <div>
+              <div className="lg:col-start-3">
                 <p className="text-body-lg text-ink-2">Der Shop ergänzt die Community – er dominiert sie nie. Klare Regeln schützen Käufer:innen wie Verkäufer:innen, und jede Gebühr steht vorher fest.</p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <LinkButton href="/markt" variant="secondary">
@@ -508,14 +505,15 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
               </div>
             </div>
 
-            <div className="mt-12 grid gap-4 lg:grid-cols-12 lg:gap-5">
+            {/* Ab lg zwei Spalten links und rechts des Fadens: Ablauf und eine Zusage, Rechenbeispiel und zwei Zusagen */}
+            <div className={cn("mt-12 grid gap-4 md:grid-cols-3", SPINE, "lg:grid-rows-[1fr_auto_auto] lg:gap-y-5")}>
               {/* Bestellablauf – genau so, wie der Marktplatz abrechnet */}
-              <article className="rounded-[28px] border border-line bg-card p-6 sm:p-8 lg:col-span-7">
+              <article className="flex flex-col rounded-[28px] border border-line bg-card p-6 sm:p-8 md:col-span-3 lg:col-span-1 lg:col-start-1 lg:row-span-2 lg:row-start-1">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <h3 className="text-headline font-bold leading-tight">So läuft eine Bestellung</h3>
                   <span className="rounded-full bg-pine-soft px-2.5 py-1 text-[12px] font-bold text-pine">{holdDays > 0 ? "Auszahlung erst nach der Haltefrist" : "Auszahlung erst nach Abschluss"}</span>
                 </div>
-                <ol className="mt-7">
+                <ol className="mt-7 flex flex-1 flex-col">
                   {[
                     { icon: CreditCard, title: "Bezahlt", body: "Über Stripe – Kartendaten sehen weder Werkuno noch der Shop." },
                     { icon: Truck, title: "Versendet", body: "Der Shop versendet und hinterlegt die Sendungsnummer." },
@@ -527,7 +525,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                     },
                     { icon: Banknote, title: "Ausgezahlt", body: "Der Erlös geht auf das Bankkonto des Shops." },
                   ].map((st, i, all) => (
-                    <li key={st.title} className="relative flex gap-4 pb-5 last:pb-0">
+                    <li key={st.title} className="relative flex flex-1 gap-4 pb-5 last:flex-none last:pb-0">
                       {i < all.length - 1 && <span aria-hidden className="absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-px bg-line-strong" />}
                       <span className={cn("relative grid size-10 shrink-0 place-items-center rounded-xl border", i === all.length - 1 ? "border-pine bg-pine text-paper" : "border-line bg-paper text-ink-2")}>
                         <st.icon size={18} strokeWidth={1.9} aria-hidden />
@@ -545,7 +543,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
               </article>
 
               {/* Rechenbeispiel aus der echten Gebührenlogik */}
-              <article className="flex flex-col rounded-[28px] border border-line bg-card p-6 sm:p-8 lg:col-span-5">
+              <article className="flex flex-col rounded-[28px] border border-line bg-card p-6 sm:p-8 md:col-span-3 lg:col-span-1 lg:col-start-3 lg:row-start-1">
                 <div className="flex items-center justify-between gap-4">
                   <h3 className="text-headline font-bold leading-tight">Rechenbeispiel</h3>
                   <Percent size={20} strokeWidth={1.9} className="text-moss-ink" aria-hidden />
@@ -565,7 +563,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                     <dd className="num text-[18px] font-extrabold tracking-[-0.01em] text-pine">{chf(example.sellerNet)}</dd>
                   </div>
                 </dl>
-                <ul className="mt-5 space-y-2 text-[14px] text-ink-2">
+                <ul className="mt-auto space-y-2 pt-5 text-[14px] text-ink-2">
                   {["Shop eröffnen und einstellen: kostenlos", "Keine Gebühren für Käufer:innen", "Keine bezahlten Platzierungen"].map((t) => (
                     <li key={t} className="flex items-center gap-2">
                       <Check size={15} strokeWidth={2.6} className="shrink-0 text-pine" aria-hidden /> {t}
@@ -575,25 +573,23 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
               </article>
 
               {/* Drei Zusagen, kompakt */}
-              <ul className="grid gap-4 sm:grid-cols-3 lg:col-span-12 lg:gap-5">
-                {trust.map((t) => (
-                  <li key={t.title} className="flex gap-4 rounded-[22px] border border-line bg-card p-5">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink text-paper">
-                      <t.icon size={18} strokeWidth={1.9} aria-hidden />
-                    </span>
-                    <div>
-                      <h3 className="text-[15px] font-bold leading-snug">{t.title}</h3>
-                      <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{t.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {trust.map((t, i) => (
+                <div key={t.title} className={cn("flex gap-4 rounded-[22px] border border-line bg-card p-5", ["lg:col-start-1 lg:row-start-3", "lg:col-start-3 lg:row-start-2", "lg:col-start-3 lg:row-start-3"][i])}>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink text-paper">
+                    <t.icon size={18} strokeWidth={1.9} aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="text-[15px] font-bold leading-snug">{t.title}</h3>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{t.body}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
 
           {/* ── FAQ ───────────────────────────────────────── */}
           <section className="border-t border-line" aria-labelledby="faq-title">
-            <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-28">
+            <div className={cn("relative z-10 mx-auto grid max-w-[1240px] gap-10 px-5 py-20 sm:px-8 lg:py-28", SPINE)}>
               <div className="lg:sticky lg:top-24 lg:self-start">
                 <h2 id="faq-title" className="display text-display">Kurz erklärt.</h2>
                 <p className="mt-4 max-w-sm text-body-lg text-ink-2">Die wichtigsten Fragen kurz beantwortet – ausführlich in der Hilfe.</p>
@@ -624,7 +620,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-3 lg:col-start-3">
                 {faq.map(([q, a], i) => (
                   <details key={q} open={i === 0} className="group/faq overflow-hidden rounded-[22px] border border-line bg-card open:border-line-strong">
                     <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4.5 sm:px-6 [&::-webkit-details-marker]:hidden">
@@ -640,35 +636,41 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
             </div>
           </section>
 
-          {/* ── Abschluss: die leere Werkbank ─────────────── */}
+          {/* ── Abschluss: Der Faden wird zur Schnur im Bild und führt zur Spule ─────────────── */}
           <section className="closing relative isolate overflow-hidden bg-ink text-white" aria-labelledby="cta-title">
-            <picture>
-              <source media="(min-width: 768px)" srcSet={stills("abschluss").map((i) => `${i.src} ${i.width}w`).join(", ")} sizes="100vw" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={BLANK} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-10 size-full object-cover object-[85%_100%]" />
-            </picture>
-            <div className="mx-auto max-w-[1240px] px-5 pt-20 sm:px-8 lg:pt-28">
-              <h2 id="cta-title" className="display max-w-[24ch] text-[clamp(2.25rem,1.2rem+3.8vw,4.5rem)] leading-[1.02] tracking-[-0.04em]">
-                Was entsteht als Nächstes auf deiner Werkbank?
-              </h2>
-              <p className="mt-5 max-w-lg text-body-lg text-white/75">
-                Ein Konto für alles: entdecken, dokumentieren, Anleitungen schreiben, bloggen – und wenn du magst, verkaufen. {DIFFICULTY_LABEL[1]} oder Profi: Du bist willkommen.
-              </p>
-              <div className="mt-8 flex items-center gap-3">
-                <LinkButton href="/registrieren" size="lg" className="px-7">
-                  Kostenlos starten
-                </LinkButton>
-                <Link href="/entdecken" className="inline-flex h-12 items-center rounded-xl border border-white/35 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10 focus-visible:outline-white">
-                  Zuerst stöbern
-                </Link>
+            <ClosingScene
+              empty={stills("abschluss-leer")}
+              thread={stills("abschluss-faden")}
+              end={stills("abschluss-ende")}
+              sources={film("abschluss")}
+              label="Werkbank im Abendlicht: Ein korallroter Faden hängt von oben herab und führt über die Tischplatte zu einer Garnspule."
+            />
+            {/* Hier endet die gezeichnete Linie: genau über dem Faden im Bild (waagrechte Bildmitte) */}
+            <ThreadAnchor className="left-1/2 top-0" />
+            <div className="mx-auto max-w-[1240px] px-5 pt-20 sm:px-8 xl:pt-24">
+              <div className="closing-copy">
+                <h2 id="cta-title" className="closing-title">
+                  Was entsteht als Nächstes auf deiner Werkbank?
+                </h2>
+                <p className="mt-5 text-body-lg text-white/75">
+                  Ein Konto für alles: entdecken, dokumentieren, Anleitungen schreiben, bloggen – und wenn du magst, verkaufen. {DIFFICULTY_LABEL[1]} oder Profi: Du bist willkommen.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <LinkButton href="/registrieren" size="lg" className="px-7">
+                    Kostenlos starten
+                  </LinkButton>
+                  <Link href="/entdecken" className="inline-flex h-12 items-center rounded-xl border border-white/35 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10 focus-visible:outline-white">
+                    Zuerst stöbern
+                  </Link>
+                </div>
+                <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-medium text-white/75">
+                  {["Kostenlos, ohne Abo", "Ab 18 Jahren", "Deine Inhalte bleiben deine"].map((t) => (
+                    <li key={t} className="flex items-center gap-1.5">
+                      <Check size={15} strokeWidth={2.6} className="text-[#8fd1ae]" aria-hidden /> {t}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-medium text-white/75">
-                {["Kostenlos, ohne Abo", "Ab 18 Jahren", "Deine Inhalte bleiben deine"].map((t) => (
-                  <li key={t} className="flex items-center gap-1.5">
-                    <Check size={15} strokeWidth={2.6} className="text-[#8fd1ae]" aria-hidden /> {t}
-                  </li>
-                ))}
-              </ul>
             </div>
           </section>
 
